@@ -18,11 +18,28 @@ namespace fs = std::filesystem;
 // The folder's images and `own`, sorted as the folder's videos are queued.
 // Image types go by the name's extension, looked up once per extension: the
 // MIME database's glob match takes tens of microseconds a name.
-static std::vector<std::string> folderImages(const fs::path& folder, const std::string& own)
+static base::Collator imageCollator()
 {
     base::Collator collator;
     collator.setNumericMode(true);
     collator.setCaseSensitive(false);
+
+    // Preserve natural filename ordering under the C locale.
+    if (collator.compare("2", "10") >= 0) {
+        collator = base::Collator(base::Locale("root"));
+        collator.setNumericMode(true);
+        collator.setCaseSensitive(false);
+    }
+
+    // Initialize ICU before passing the collator to a worker.
+    collator.compare("2", "10");
+    return collator;
+}
+
+static std::vector<std::string> folderImages(
+        const fs::path& folder, const std::string& own,
+        const base::Collator& collator)
+{
     std::map<std::string, bool> extensions;
     std::vector<std::pair<std::string, std::string>> names;
     std::error_code error;
@@ -168,6 +185,10 @@ void ImageSequence::listFolder()
     const std::string current = currentPath();
     const fs::path folder = fs::path(current).parent_path();
     const std::string own = exists(current) ? fs::path(current).filename().string() : std::string();
-    m_listing = base::ThreadPool::global().run([folder, own] { return folderImages(folder, own); },
+    // Capture a configured collator while the application is alive.
+    // Workers may finish after their owning window has closed.
+    const auto collator = imageCollator();
+    m_listing = base::ThreadPool::global().run(
+            [folder, own, collator] { return folderImages(folder, own, collator); },
                                                [this](std::vector<std::string> paths) { replace(std::move(paths)); });
 }
