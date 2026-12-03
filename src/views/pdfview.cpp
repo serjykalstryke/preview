@@ -18,7 +18,7 @@
 #include <limits>
 #include <tuple>
 
-using namespace cutefish;
+using namespace nord;
 using namespace std::chrono_literals;
 
 static constexpr int64_t kScaleSteps = 4096;

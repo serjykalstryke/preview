@@ -44,10 +44,10 @@
 #include <utility>
 
 
-using namespace cutefish;
+using namespace nord;
 using namespace std::chrono_literals;
-using cutefish::i18n::format;
-using cutefish::i18n::tr;
+using nord::i18n::format;
+using nord::i18n::tr;
 
 // The terminal's default window shape, at nine tenths of its size.
 static constexpr ui::SizeF kWelcomeSize {684, 405};

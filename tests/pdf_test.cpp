@@ -26,7 +26,7 @@
 
 #include <cmath>
 
-using namespace cutefish::ui;
+using namespace nord::ui;
 using namespace std::chrono_literals;
 
 namespace {
@@ -94,7 +94,7 @@ protected:
         application.uriOpener = [this](const std::string& uri) { opened.push_back(uri); };
     }
 
-    cutefish::base::EventLoop& loop() { return cutefish::ui::Application::instance()->loop(); }
+    nord::base::EventLoop& loop() { return nord::ui::Application::instance()->loop(); }
 
     PreviewWindow& openPdf(const std::string& path)
     {
@@ -311,10 +311,10 @@ TEST_F(PdfUiTest, ADragSelectsTextAndCopyCopiesIt)
     PdfView* view = window.pdfPage()->view();
     PdfDocument* document = window.pdfPage()->document();
     ASSERT_TRUE(waitFor(loop(), [&] { return document->text(0) != nullptr; }));
-    const cutefish::pdf::PageText& text = *document->text(0);
+    const nord::pdf::PageText& text = *document->text(0);
     ASSERT_GE(text.characters.size(), 14u);
-    const cutefish::base::RectF first = text.characters[0].box;
-    const cutefish::base::RectF fifth = text.characters[4].box;
+    const nord::base::RectF first = text.characters[0].box;
+    const nord::base::RectF fifth = text.characters[4].box;
     const PointF from = windowPoint(window, 0, {first.x() + 0.5, first.y() + first.height() / 2});
     const PointF to = windowPoint(window, 0, {fifth.right() - 0.5, fifth.y() + fifth.height() / 2});
     TestInput::movePointer(window.window(), from);
@@ -326,7 +326,7 @@ TEST_F(PdfUiTest, ADragSelectsTextAndCopyCopiesIt)
     EXPECT_EQ(copied("Hello"), "Hello");
 
     // A double click takes the word.
-    const cutefish::base::RectF word = text.characters[8].box;
+    const nord::base::RectF word = text.characters[8].box;
     const PointF inWord = windowPoint(window, 0, {word.x() + word.width() / 2, word.y() + word.height() / 2});
     TestInput::click(window.window(), inWord);
     TestInput::click(window.window(), inWord);
@@ -388,7 +388,7 @@ TEST_F(PdfUiTest, TheContentsGoWhereTheyPoint)
 TEST_F(PdfUiTest, ALargeDocumentShowsItsFirstPageAtOnce)
 {
     const std::string path = writeFile(directory.filePath("book.pdf"), bookPdf(2000));
-    cutefish::base::ElapsedTimer timer;
+    nord::base::ElapsedTimer timer;
     timer.start();
     application.open({path});
     PreviewWindow& window = *application.windows().front();
@@ -437,9 +437,9 @@ TEST_F(PdfUiTest, ADoubleClickInChineseTakesAWord)
     PreviewWindow& window = openPdf(writeFile(directory.filePath("chinese.pdf"), chinese));
     PdfDocument* document = window.pdfPage()->document();
     ASSERT_TRUE(waitFor(loop(), [&] { return document->text(0) != nullptr; }));
-    const cutefish::pdf::PageText& text = *document->text(0);
+    const nord::pdf::PageText& text = *document->text(0);
     ASSERT_EQ(text.text(0, text.characters.size()), "我喜欢中文。");
-    const cutefish::base::RectF box = text.characters[1].box;
+    const nord::base::RectF box = text.characters[1].box;
     const PointF inWord = windowPoint(window, 0, {box.x() + box.width() / 2, box.y() + box.height() / 2});
     TestInput::click(window.window(), inWord);
     TestInput::click(window.window(), inWord);
@@ -454,7 +454,7 @@ TEST_F(PdfUiTest, ADragPastTheBottomScrollsAndSelectsOn)
     PdfView* view = window.pdfPage()->view();
     PdfDocument* document = window.pdfPage()->document();
     ASSERT_TRUE(waitFor(loop(), [&] { return document->text(0) != nullptr; }));
-    const cutefish::base::RectF first = document->text(0)->characters[0].box;
+    const nord::base::RectF first = document->text(0)->characters[0].box;
     const PointF from = windowPoint(window, 0, {first.x() + 0.5, first.y() + first.height() / 2});
     TestInput::movePointer(window.window(), from);
     TestInput::press(window.window(), from);
@@ -625,7 +625,7 @@ TEST_F(PdfUiTest, PageThumbnailsKeepOneGapToTheirPlate)
         EXPECT_EQ(thumbnail.height * scale, std::round(thumbnail.height * scale));
     }
     EXPECT_TRUE(until(window, [&] { return window.pdfPage()->document()->anyThumbnail(1) != nullptr; }));
-    const cutefish::ui::RasterImage* image = window.pdfPage()->document()->anyThumbnail(1);
+    const nord::ui::RasterImage* image = window.pdfPage()->document()->anyThumbnail(1);
     const RectF thumbnail = sidebar->pageThumbnailGeometry(1, window.window().scale());
     EXPECT_EQ(image->width(), int(std::round(thumbnail.width * window.window().scale())));
     EXPECT_EQ(image->height(), int(std::round(thumbnail.height * window.window().scale())));
@@ -711,7 +711,7 @@ TEST_F(PdfUiTest, PageThumbnailsFollowTheSidebarsWidth)
     const RectF thumbnail = sidebar->pageThumbnailGeometry(1, scale);
     PdfDocument* document = window.pdfPage()->document();
     EXPECT_TRUE(until(window, [&] {
-        const cutefish::ui::RasterImage* image = document->anyThumbnail(1);
+        const nord::ui::RasterImage* image = document->anyThumbnail(1);
         return image && image->width() == int(std::round(thumbnail.width * scale))
                 && image->height() == int(std::round(thumbnail.height * scale));
     }));

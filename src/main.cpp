@@ -23,7 +23,7 @@
 #include <sys/signalfd.h>
 #include <unistd.h>
 
-using namespace cutefish;
+using namespace nord;
 using namespace std::chrono_literals;
 
 // The files to open as absolute paths; false when the program is done.

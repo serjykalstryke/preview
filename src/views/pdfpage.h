@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-namespace cutefish::ui {
+namespace nord::ui {
 class DialogButton;
 class Label;
 }
@@ -26,7 +26,7 @@ class PdfView;
 // A PDF under the header: its pages, the find and go to page cards over
 // their top right, and the password dialog of a protected file; a file that
 // cannot be read, or stays locked, says so instead.
-class PdfPage : public cutefish::ui::View
+class PdfPage : public nord::ui::View
 {
 public:
     PdfPage();
@@ -76,16 +76,16 @@ private:
 
     std::string m_path;
     std::unique_ptr<PdfDocument> m_document;
-    std::vector<cutefish::base::Subscription> m_subscriptions;
+    std::vector<nord::base::Subscription> m_subscriptions;
     PdfView* m_view;
     FindCard* m_find;
     GoToPageCard* m_goToPage;
-    cutefish::ui::Label* m_message;
-    cutefish::ui::DialogButton* m_unlock;
+    nord::ui::Label* m_message;
+    nord::ui::DialogButton* m_unlock;
     std::unique_ptr<PasswordDialog> m_password;
     // To keep across a reload of the file shown.
     bool m_keepsView = false;
     double m_keptZoom = 0;
     bool m_keptFitted = true;
-    cutefish::ui::PointF m_keptPosition;
+    nord::ui::PointF m_keptPosition;
 };

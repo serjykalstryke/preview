@@ -38,7 +38,7 @@ public:
     void addRecentFile(const std::string& path);
     void clearRecentFiles();
 
-    cutefish::base::Signal<> recentFilesChanged;
+    nord::base::Signal<> recentFilesChanged;
 
 private:
     void writeRecentFiles();

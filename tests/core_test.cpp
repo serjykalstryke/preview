@@ -15,7 +15,7 @@
 #include <fstream>
 #include <sstream>
 
-using cutefish::ui::Application;
+using nord::ui::Application;
 
 TEST(ImageSequenceTest, AFolderIsItsImagesInNumericOrder)
 {
@@ -164,7 +164,7 @@ TEST(DesktopEntryTest, ClaimsTheImageTypesAndPdf)
             types = line.substr(9);
     }
     std::string expected;
-    for (const std::string& type : cutefish::ui::imageMimeTypes())
+    for (const std::string& type : nord::ui::imageMimeTypes())
         expected += type + ";";
     EXPECT_EQ(types, expected + "application/pdf;");
 }

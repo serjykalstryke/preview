@@ -5,7 +5,7 @@
 
 #include "cutefish/pdf/document.h"
 
-using namespace cutefish;
+using namespace nord;
 
 PdfWorker::PdfWorker()
     : m_thread([this] { threadMain(); })

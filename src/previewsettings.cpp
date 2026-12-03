@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <filesystem>
 
-using namespace cutefish;
+using namespace nord;
 
 static constexpr const char* kRecentKey = "Recent/Files";
 static constexpr const char* kSidebarWidthKey = "Sidebar/Width";

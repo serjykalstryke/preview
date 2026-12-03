@@ -17,7 +17,7 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace cutefish;
+using namespace nord;
 using ui::rounding::centeredStart;
 
 static constexpr double kSmallSpacing = 6;
@@ -486,11 +486,14 @@ void Sidebar::updateRowHeight()
 double Sidebar::numberHeight(double ratio)
 {
     const ui::Theme& theme = ui::Theme::current();
-    if (m_numberHeight <= 0 || ratio != m_numberRatio || theme.fontFamily != m_numberFont) {
+    if (m_numberHeight <= 0 || ratio != m_numberRatio || theme.fontFamily != m_numberFont
+            || textLayoutMode().hinted != m_numberHinted) {
         ui::Label number("0");
         number.setFontSize(kNumberFontSize);
+        number.setTextLayoutMode(textLayoutMode());
         m_numberHeight = std::ceil(number.sizeHint().height);
         m_numberRatio = ratio;
+        m_numberHinted = textLayoutMode().hinted;
         m_numberFont = theme.fontFamily;
     }
     return m_numberHeight;

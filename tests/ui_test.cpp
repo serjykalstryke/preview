@@ -21,6 +21,7 @@
 #include "ui/test_input.h"
 #include "ui/theme.h"
 #include "ui/window.h"
+#include "ui/window_controls.h"
 
 #include <gtest/gtest.h>
 
@@ -30,7 +31,7 @@
 #include <functional>
 #include <unistd.h>
 
-using namespace cutefish::ui;
+using namespace nord::ui;
 using namespace std::chrono_literals;
 
 namespace {
@@ -42,22 +43,22 @@ protected:
         : settings(directory.filePath("preview.conf"))
         , application(settings)
     {
-        previousId = cutefish::ui::Application::instance()->applicationId();
+        previousId = nord::ui::Application::instance()->applicationId();
         // Window sizes are kept under the application id; one file per
         // process, as ctest runs the tests side by side.
         const std::string name = "preview-ui-test-" + std::to_string(getpid());
-        cutefish::ui::Application::instance()->setApplicationId("cutefish-" + name);
-        windowSizes = cutefish::base::paths::cutefishConfig(name);
+        nord::ui::Application::instance()->setApplicationId("cutefish-" + name);
+        windowSizes = nord::base::paths::cutefishConfig(name);
         std::filesystem::remove(windowSizes);
     }
 
     ~UiTest() override
     {
         std::filesystem::remove(windowSizes);
-        cutefish::ui::Application::instance()->setApplicationId(previousId);
+        nord::ui::Application::instance()->setApplicationId(previousId);
     }
 
-    cutefish::base::EventLoop& loop() { return cutefish::ui::Application::instance()->loop(); }
+    nord::base::EventLoop& loop() { return nord::ui::Application::instance()->loop(); }
 
     PreviewWindow& onlyWindow()
     {
@@ -591,8 +592,8 @@ TEST_F(UiTest, TheHeaderKeepsOneSpacing)
     const RectF previous = window.previousArrowGeometry();
     const RectF position = window.positionGeometry();
     const RectF title = window.titleGeometry();
-    // Close, minimize and maximize, 22 wide and 6 apart from 9.
-    EXPECT_EQ(toggle.x, 9 + 3 * 22 + 2 * 6 + 12);
+    // Nord's control row followed by the standard group gap.
+    EXPECT_EQ(toggle.x, 9 + window_controls::kRowWidth + 12);
     EXPECT_EQ(previous.x, toggle.right() + 12);
     EXPECT_EQ(position.x, previous.x + 2 * previous.width + 12);
     EXPECT_EQ(title.x, position.right() + 8);
@@ -613,7 +614,7 @@ TEST_F(UiTest, ShortcutsScrollFromEveryEdge)
     ShortcutsDialog shortcuts(&parent);
     shortcuts.show();
     Window* dialog = nullptr;
-    for (Window* window : cutefish::ui::Application::instance()->windows()) {
+    for (Window* window : nord::ui::Application::instance()->windows()) {
         if (window->transientParent() == &parent && !window->isHidden())
             dialog = window;
     }
@@ -628,15 +629,16 @@ TEST_F(UiTest, ShortcutsScrollFromEveryEdge)
     };
     collect(dialog->contentView());
     ASSERT_TRUE(scroll);
+    constexpr double contentTop = 32 + 4;
     const SizeF size = dialog->size();
-    EXPECT_EQ(size, (SizeF {480, 42 + 600 - 44}));
+    EXPECT_EQ(size, (SizeF {480, contentTop + 600 - 44}));
     const PointF origin = scroll->mapToWindow({});
     EXPECT_EQ((RectF {origin.x, origin.y, scroll->geometry().width, scroll->geometry().height}),
-              (RectF {0, 42, size.width, size.height - 42}));
+              (RectF {0, contentTop, size.width, size.height - contentTop}));
     ASSERT_GT(scroll->contentSize().height, scroll->geometry().height);
 
     // A drag of the handle, which starts under the bar's top, at the edge.
-    const PointF grab {size.width - 4, 42 + 4};
+    const PointF grab {size.width - 4, contentTop + 4};
     TestInput::press(*dialog, grab);
     TestInput::movePointer(*dialog, {grab.x, grab.y + 60});
     TestInput::release(*dialog, {grab.x, grab.y + 60});
@@ -646,7 +648,7 @@ TEST_F(UiTest, ShortcutsScrollFromEveryEdge)
     ScrollEvent wheel;
     wheel.value120Y = 120;
     wheel.deltaY = 10;
-    const double middle = 42 + (size.height - 42) / 2;
+    const double middle = contentTop + (size.height - contentTop) / 2;
     for (const PointF point : {PointF {size.width - 1, middle}, PointF {4, middle},
                                PointF {size.width / 2, size.height - 4}}) {
         scroll->setScrollPosition({0, 0});

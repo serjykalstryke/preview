@@ -8,11 +8,11 @@
 #include <string>
 #include <vector>
 
-namespace cutefish::ui {
+namespace nord::ui {
 class Window;
 }
 
-namespace cutefish::base::dbus {
+namespace nord::base::dbus {
 class Connection;
 class Object;
 }
@@ -54,12 +54,12 @@ public:
     void showInFiles(const std::string& path) const;
     // With uriOpener when set, else as the desktop starts the application it
     // has for the scheme, given the focus from `window`, which the user is in.
-    void openUri(const std::string& uri, cutefish::ui::Window* window) const;
+    void openUri(const std::string& uri, nord::ui::Window* window) const;
     std::function<void(const std::string& uri)> uriOpener;
 
     // Publishes org.cutefish.Preview at /Preview; false when another process
     // has the name.
-    bool registerService(cutefish::base::dbus::Connection* bus);
+    bool registerService(nord::base::dbus::Connection* bus);
 
 private:
     PreviewWindow* windowShowing(const std::string& path) const;
@@ -70,5 +70,5 @@ private:
     // Before the windows, which hold on to it, and outliving them.
     std::unique_ptr<TurnSaver> m_turnSaver;
     std::vector<std::unique_ptr<PreviewWindow>> m_windows;
-    std::unique_ptr<cutefish::base::dbus::Object> m_service;
+    std::unique_ptr<nord::base::dbus::Object> m_service;
 };
